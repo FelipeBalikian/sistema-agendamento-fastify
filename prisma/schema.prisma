@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // Aqui vai o link do seu banco no Neon
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  password_hash String
+  is_provider   Boolean       @default(false) // Define se é Barbeiro/Médico ou Cliente
+  created_at    DateTime      @default(now())
+
+  // Relacionamentos
+  appointments_as_client   Appointment[] @relation("ClientAppointments")
+  appointments_as_provider Appointment[] @relation("ProviderAppointments")
+
+  @@map("users")
+}
+
+model Appointment {
+  id          String   @id @default(uuid())
+  date        DateTime
+  created_at  DateTime @default(now())
+
+  client_id   String
+  client      User     @relation("ClientAppointments", fields: [client_id], references: [id])
+
+  provider_id String
+  provider    User     @relation("ProviderAppointments", fields: [provider_id], references: [id])
+
+  @@map("appointments")
+}
